@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis IPS - Kebutuhan Manusia</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #ede9fe);
+    margin: 0;
+    padding: 20px;
+    color: #243047;
+}
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 28px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px #0002;
+}
+.header {
+    text-align: center;
+    background: #2563eb;
+    color: white;
+    padding: 22px;
+    border-radius: 14px;
+}
+.header h1 {
+    margin: 0 0 10px;
+}
+.info {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+.info input {
+    width: 50%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+.progress {
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+.progress-bar {
+    height: 10px;
+    width: 0%;
+    background: #16a34a;
+    border-radius: 10px;
+}
+.question {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+.level {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: bold;
+}
+.option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 14px;
+    margin: 10px 0;
+    border: 2px solid #dbeafe;
+    background: #f8fafc;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.option:hover {
+    background: #dbeafe;
+}
+.option:disabled {
+    cursor: default;
+    color: #243047;
+}
+.correct {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+}
+.wrong {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+}
+.explanation {
+    background: #eff6ff;
+    padding: 14px;
+    border-radius: 10px;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+button.next {
+    background: #2563eb;
+    color: white;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 18px;
+}
+button.next:hover {
+    background: #1d4ed8;
+}
+#result {
+    display: none;
+    text-align: center;
+}
+.score {
+    font-size: 42px;
+    color: #16a34a;
+    font-weight: bold;
+}
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>📚 KUIS IPS KELAS VII</h1>
+    <h2>Materi Kebutuhan Manusia</h2>
+    <p>Uji Pemahamanmu dan Raih Nilai Terbaik!</p>
+</div>
+
+<div class="info">
+    <input type="text" id="nama" placeholder="Nama siswa">
+    <input type="text" id="kelas" placeholder="Kelas">
+</div>
+
+<div id="quiz">
+    <div class="progress">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <p id="number"></p>
+    <div class="level" id="level"></div>
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+    <div id="explanation"></div>
+
+    <button class="next" id="next" onclick="nextQuestion()" disabled>
+        Soal Berikutnya →
+    </button>
+</div>
+
+<div id="result">
+    <h2>🎉 Kuis Selesai!</h2>
+    <p id="student"></p>
+    <div class="score" id="score"></div>
+    <p id="description"></p>
+    <p id="details"></p>
+    <button class="next" onclick="restartQuiz()">Ulangi Kuis</button>
+</div>
+
+<div class="footer">
+    SMP Cinta Rakyat 1 Pematangsiantar<br>
+    Mata Pelajaran IPS
+</div>
+</div>
+
+<script>
+const questions = [
+{
+q:"Segala sesuatu yang diperlukan manusia untuk mempertahankan hidup dan mencapai kesejahteraan disebut ....",
+level:"Mudah",
+a:["Keinginan","Kebutuhan","Kemewahan","Kekayaan"],
+correct:1,
+ex:"Kebutuhan adalah segala sesuatu yang diperlukan manusia untuk mempertahankan hidup dan mencapai kesejahteraan."
+},
+{
+q:"Contoh kebutuhan primer manusia adalah ....",
+level:"Mudah",
+a:["Mobil mewah","Perhiasan","Makanan","Televisi besar"],
+correct:2,
+ex:"Makanan termasuk kebutuhan primer karena diperlukan manusia untuk bertahan hidup."
+},
+{
+q:"Kebutuhan yang harus dipenuhi setelah kebutuhan primer disebut ....",
+level:"Mudah",
+a:["Tersier","Sekunder","Rohani","Masa depan"],
+correct:1,
+ex:"Kebutuhan sekunder merupakan kebutuhan pelengkap setelah kebutuhan primer terpenuhi."
+},
+{
+q:"Rumah, pakaian, dan makanan termasuk kebutuhan ....",
+level:"Mudah",
+a:["Primer","Sekunder","Tersier","Jasmani"],
+correct:0,
+ex:"Ketiganya merupakan kebutuhan pokok manusia."
+},
+{
+q:"Beribadah, mendapatkan kasih sayang, dan menikmati hiburan merupakan contoh kebutuhan ....",
+level:"Sedang",
+a:["Jasmani","Rohani","Primer","Individu"],
+correct:1,
+ex:"Kebutuhan rohani berkaitan dengan ketenangan batin dan kepuasan jiwa."
+},
+{
+q:"Seorang siswa membeli buku dan alat tulis untuk menunjang kegiatan belajarnya. Berdasarkan sifatnya, kebutuhan tersebut termasuk kebutuhan ....",
+level:"Sedang",
+a:["Rohani","Jasmani","Pendidikan","Kemewahan"],
+correct:2,
+ex:"Buku dan alat tulis merupakan kebutuhan pendidikan untuk menunjang proses belajar."
+},
+{
+q:"Seorang petani membutuhkan cangkul untuk mengolah sawah. Kebutuhan tersebut berdasarkan subjeknya termasuk kebutuhan ....",
+level:"Sedang",
+a:["Individu","Kelompok","Masa depan","Rohani"],
+correct:0,
+ex:"Cangkul digunakan untuk memenuhi kebutuhan petani secara pribadi dalam pekerjaannya."
+},
+{
+q:"Contoh kebutuhan kolektif atau kelompok adalah ....",
+level:"Sedang",
+a:["Sepatu pribadi","Tas sekolah","Jalan raya","Jam tangan"],
+correct:2,
+ex:"Jalan raya digunakan bersama oleh masyarakat sehingga termasuk kebutuhan kelompok."
+},
+{
+q:"Rina memiliki uang Rp100.000. Ia harus membeli buku pelajaran dan ingin membeli mainan. Buku pelajaran harus didahulukan karena ....",
+level:"HOTS",
+a:["Harganya lebih mahal","Lebih penting untuk kegiatan belajar","Mainan tidak boleh dibeli","Buku termasuk barang mewah"],
+correct:1,
+ex:"Rina harus menyusun skala prioritas dengan mendahulukan kebutuhan yang lebih penting."
+},
+{
+q:"Keluarga Pak Budi memiliki penghasilan terbatas. Mereka memilih menggunakan uang untuk membeli beras, membayar listrik, dan biaya sekolah. Tindakan tersebut menunjukkan ....",
+level:"HOTS",
+a:["Perilaku konsumtif","Skala prioritas kebutuhan","Pemborosan uang","Keinginan tanpa batas"],
+correct:1,
+ex:"Keluarga Pak Budi menentukan kebutuhan yang paling penting sesuai kemampuan keuangan."
+},
+{
+q:"Mengapa kebutuhan manusia dikatakan tidak terbatas?",
+level:"Sedang",
+a:["Semua barang tersedia gratis","Keinginan dan kebutuhan manusia terus berkembang","Manusia selalu memiliki banyak uang","Semua kebutuhan mudah dipenuhi"],
+correct:1,
+ex:"Kebutuhan manusia terus berkembang seiring pertambahan usia, lingkungan, teknologi, dan perubahan zaman."
+},
+{
+q:"Andi membeli sepatu baru padahal sepatunya masih layak digunakan. Ia membeli karena mengikuti tren teman-temannya. Hal ini menunjukkan pengaruh ....",
+level:"HOTS",
+a:["Lingkungan sosial","Kondisi alam","Kebutuhan biologis","Jumlah penduduk"],
+correct:0,
+ex:"Lingkungan sosial dan pergaulan dapat memengaruhi pola konsumsi serta keinginan seseorang."
+},
+{
+q:"Ketika seseorang menyisihkan sebagian uang untuk biaya pendidikan pada masa mendatang, ia sedang memenuhi kebutuhan ....",
+level:"Sedang",
+a:["Sekarang","Mendesak","Masa depan","Rohani"],
+correct:2,
+ex:"Biaya pendidikan yang dipersiapkan untuk waktu mendatang termasuk kebutuhan masa depan."
+},
+{
+q:"Seorang siswa memiliki uang Rp50.000. Ia harus membeli buku seharga Rp30.000 dan ingin membeli makanan ringan seharga Rp25.000. Keputusan paling tepat adalah ....",
+level:"HOTS",
+a:["Membeli keduanya dengan berutang","Membeli makanan ringan saja","Mendahulukan buku pelajaran","Tidak membeli apa pun"],
+correct:2,
+ex:"Buku pelajaran merupakan kebutuhan yang lebih penting dan harus diprioritaskan sesuai kemampuan uang."
+},
+{
+q:"Kebutuhan manusia berbeda-beda antara satu orang dengan orang lain karena ....",
+level:"HOTS",
+a:["Semua manusia memiliki keinginan sama","Perbedaan usia, pekerjaan, lingkungan, dan pendapatan","Semua orang tinggal di tempat sama","Harga barang selalu tetap"],
+correct:1,
+ex:"Kebutuhan dipengaruhi berbagai faktor, seperti usia, pekerjaan, pendapatan, pendidikan, dan lingkungan."
+}
+];
+
+let current = 0;
+let correctCount = 0;
+let answered = false;
+
+function showQuestion() {
+    answered = false;
+    const q = questions[current];
+
+    document.getElementById("number").textContent =
+        "Soal " + (current+1) + " dari " + questions.length;
+
+    document.getElementById("level").textContent =
+        "TINGKAT: " + q.level.toUpperCase();
+
+    document.getElementById("question").textContent = q.q;
+
+    document.getElementById("progress").style.width =
+        (current/questions.length*100) + "%";
+
+    document.getElementById("explanation").innerHTML = "";
+    document.getElementById("next").disabled = true;
+
+    const letters = ["A","B","C","D"];
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    q.a.forEach((answer,index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = letters[index] + ". " + answer;
+        button.onclick = () => selectAnswer(index);
+        options.appendChild(button);
+    });
+}
+
+function selectAnswer(index) {
+    if(answered) return;
+    answered = true;
+
+    const q = questions[current];
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach((button,i) => {
+        button.disabled = true;
+        if(i === q.correct) button.classList.add("correct");
+        if(i === index && i !== q.correct)
+            button.classList.add("wrong");
+    });
+
+    if(index === q.correct) {
+        correctCount++;
+        document.getElementById("explanation").innerHTML =
+            "<div class='explanation'>✅ <b>Benar!</b><br>" + q.ex + "</div>";
+    } else {
+        document.getElementById("explanation").innerHTML =
+            "<div class='explanation'>❌ <b>Belum tepat.</b><br>" +
+            "Jawaban benar: " + q.a[q.correct] + ".<br>" + q.ex + "</div>";
+    }
+
+    document.getElementById("next").disabled = false;
+
+    document.getElementById("next").textContent =
+        current === questions.length-1 ? "Lihat Hasil" : "Soal Berikutnya →";
+}
+
+function nextQuestion() {
+    if(!answered) return;
+
+    current++;
+
+    if(current < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    const score = Math.round(correctCount/questions.length*100);
+
+    document.getElementById("student").textContent =
+        "Nama: " + (document.getElementById("nama").value || "-") +
+        " | Kelas: " + (document.getElementById("kelas").value || "-");
+
+    document.getElementById("score").textContent = score;
+
+    let description = score >= 90 ? "Luar biasa! Pemahamanmu sangat baik." :
+        score >= 75 ? "Bagus! Terus tingkatkan belajarmu." :
+        score >= 60 ? "Cukup baik. Ayo belajar lebih giat." :
+        "Tetap semangat! Pelajari kembali materi kebutuhan manusia.";
+
+    document.getElementById("description").textContent = description;
+
+    document.getElementById("details").textContent =
+        "Jawaban benar: " + correctCount +
+        " | Jawaban salah: " + (questions.length-correctCount) +
+        " | Total soal: " + questions.length;
+}
+
+function restartQuiz() {
+    current = 0;
+    correctCount = 0;
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("result").style.display = "none";
+    showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
